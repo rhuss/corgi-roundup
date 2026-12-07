@@ -4,18 +4,24 @@ Interface (contracts/corgi-adapter.md):
   snapshot(archived)        sessions in scope, read-only
   recheck(session)          does the session still match the digest
   close(session)            pane close / headless stop
-  message(session, text)    prompt the agent through its own channel, never typed
+  message(session, text, mode)
+                            channel: the agent's own channel, never typed by roundup;
+                            direct: typed into the pane after guards (feature 002);
+                            strict: the channel with Corgi's refuse-to-type option
+  supports_no_type()        whether Corgi's message command can refuse to type
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
+import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from typing import Any, Dict, List, Optional, Tuple
 
 from .. import BackendError
-from .. import timefmt
+from .. import delivery, prompt, timefmt
 
 BACKEND = "corgi"
 READ_TIMEOUT = 30  # list, grep, history
@@ -508,9 +514,16 @@ def snapshot(archived: bool = False, log=None) -> Dict[str, Any]:
 
 
 def outcome(session: Dict[str, Any], verb: str, result: str, reason: str,
+            mode: Optional[str] = None, guard: Optional[str] = None,
             **extra: Any) -> Dict[str, Any]:
+    """One action outcome line. `mode` is recorded only for direct and strict runs,
+    so channel outcomes stay exactly as in 001; `guard` names a failed direct-mode guard."""
     out = {"key": session["key"], "verb": verb, "outcome": result, "reason": reason}
     out.update(extra)
+    if mode and mode != "channel":
+        out["mode"] = mode
+    if guard:
+        out["guard"] = guard
     return out
 
 
@@ -703,11 +716,26 @@ def channel_available(session: Dict[str, Any], live: Optional[Dict[str, Any]] = 
     return False
 
 
-def message(session: Dict[str, Any], text: str) -> Dict[str, Any]:
-    """Send a follow-up through the agent's own channel; never typed, never retried.
+def message(session: Dict[str, Any], text: str, mode: str = "channel") -> Dict[str, Any]:
+    """Deliver a confirmed follow-up in the run's delivery mode; never retried.
 
+    channel: the agent's own channel, exactly as in 001 (never typed by roundup).
+    direct:  typed into the pane after the guards of research R3 (headless
+             sessions keep their own channel).
+    strict:  the agent's channel with Corgi's refuse-to-type option.
     Raises BackendError when the runtime is unreachable during the re-check.
     """
+    if mode == "direct":
+        if session.get("kind") == "headless":
+            return _message_headless_direct(session, text)
+        return _message_direct(session, text)
+    if mode == "strict":
+        return _message_strict(session, text)
+    return _message_channel(session, text)
+
+
+def _message_channel(session: Dict[str, Any], text: str) -> Dict[str, Any]:
+    """001 delivery through the agent's own channel; skipped when it cannot be confirmed."""
     if not channel_available(session):
         return outcome(session, "message", "skipped", NO_CHANNEL)
     check = recheck(session)
@@ -759,3 +787,267 @@ def _file_size(path: Optional[str]) -> int:
         return os.path.getsize(path)
     except OSError:
         return 0
+
+
+# ---------------------------------------------------------------------------
+# Direct mode (feature 002, research R1 to R3): typed into the pane after guards.
+
+SCREEN_LINES = 40
+POST_SEND_WAIT = 1.5  # seconds the post-send check waits for the prompt to clear
+POST_SEND_POLL = 0.3
+TYPED_DONE = "typed into the pane and submitted"
+TYPED_UNVERIFIED = "typed; submission not verified"
+NOT_SUBMITTED = "typed but not submitted (text left in the prompt)"
+HEADLESS_DIRECT = "message delivered through the headless session's own channel"
+
+
+def _reply_text(out: str) -> Optional[str]:
+    """`result.text` of a successful JSON reply, else None."""
+    try:
+        doc = json.loads(out)
+    except ValueError:
+        return None
+    if not isinstance(doc, dict) or doc.get("err") or doc.get("ok") is False:
+        return None
+    text = doc["result"].get("text") if isinstance(doc.get("result"), dict) else None
+    return text if isinstance(text, str) else None
+
+
+def _pane_screen(pane_id: Any) -> Optional[str]:
+    """The pane's visible screen as plain text, or None when it cannot be read.
+
+    Reads the screen view through `corgi rpc` (session.command, protocol 5); any
+    error reply, missing text or non-zero exit falls back to the documented
+    `pane read --lines 40 --json` (history tail).
+    """
+    request = json.dumps({"op": "session.command", "protocol": 5,
+                          "command": {"pane.read": {"target": int(pane_id), "view": "screen"}}},
+                         separators=(",", ":"))
+    code, out, _err = _run(["rpc", request], ACTION_TIMEOUT)
+    if code == 0:
+        text = _reply_text(out)
+        if text is not None:
+            return text
+    code, out, _err = _run(["pane", "read", str(pane_id), "--lines", str(SCREEN_LINES), "--json"],
+                           ACTION_TIMEOUT)
+    if code != 0:
+        return None
+    return _reply_text(out)
+
+
+def _idle_shell(pane_id: Any) -> Optional[bool]:
+    """Whether Corgi lists the pane as a shell waiting at its prompt; None when unknown."""
+    code, out, _err = _run(["pane", "idle", "--json"], ACTION_TIMEOUT)
+    if code != 0:
+        return None
+    try:
+        doc = json.loads(out)
+    except ValueError:
+        return None
+    if not isinstance(doc, dict) or doc.get("ok") is False:
+        return None
+    panes = doc.get("panes")
+    if panes is None and isinstance(doc.get("result"), dict):
+        panes = doc["result"].get("panes")
+    if not isinstance(panes, list):
+        return None
+    if not all(isinstance(p, dict) and "pane" in p for p in panes):
+        return None  # unrecognized reply: the bare-shell check cannot tell, so it fails
+    return any(str(p.get("pane")) == str(pane_id) for p in panes)
+
+
+MAY_HAVE_TYPED = "; the text may have reached the pane, check it"
+
+
+def _type_text(pane_id: Any, text: str) -> Tuple[bool, Optional[str]]:
+    """Type the text into the pane and press Enter (`pane send --stdin --enter`).
+
+    Only _message_direct may call this, after every direct-mode guard passed.
+    """
+    code, _out, err = _run(["pane", "send", str(pane_id), "--stdin", "--enter"], ACTION_TIMEOUT,
+                           input_text=text)
+    if code == 0:
+        return True, None
+    error = _error_text(code, err)
+    if code == -1:  # timed out: Corgi may already have typed (part of) the text
+        error += MAY_HAVE_TYPED
+    return False, error
+
+
+POST_SEND_WAIT_MAX = 5.0
+
+
+def _post_send_wait() -> float:
+    """POST_SEND_WAIT; ROUNDUP_TEST_POST_SEND_WAIT (tests only) changes it, within 0 to 5 s."""
+    raw = os.environ.get("ROUNDUP_TEST_POST_SEND_WAIT")
+    if raw is None:
+        return POST_SEND_WAIT
+    try:
+        value = float(raw)
+    except ValueError:
+        return POST_SEND_WAIT
+    if value != value:  # NaN
+        return POST_SEND_WAIT
+    return min(POST_SEND_WAIT_MAX, max(0.0, value))
+
+
+def _submitted(session: Dict[str, Any], text: str, before: Optional[str] = None,
+               sleep=time.sleep, clock=time.monotonic) -> Optional[bool]:
+    """Post-send check (FR-007d): True once the prompt is seen empty on a screen that
+    differs from the pre-send screen `before`; False when the last recognizable read
+    before the deadline still showed the text in the prompt; None when no read could
+    tell (screen unreadable, prompt not found, or screen not redrawn since the send).
+
+    The first read waits one poll interval, so the terminal has drawn the paste and
+    an Enter that did not submit is not mistaken for an empty prompt. A screen that
+    still equals the pre-send screen proves nothing and keeps the poll going.
+    """
+    wait = _post_send_wait()
+    deadline = clock() + wait
+    sleep(min(POST_SEND_POLL, wait))
+    result: Optional[bool] = None
+    while True:
+        screen = _pane_screen(session["pane"])
+        if screen is not None and screen != before:
+            held = prompt.contains_typed(session.get("provider") or "", screen, text)
+            if held is False:
+                return True
+            if held:
+                result = False
+        left = deadline - clock()
+        if left <= 0:
+            return result
+        sleep(min(POST_SEND_POLL, left))
+
+
+def _guard_input(check: Dict[str, Any]) -> Dict[str, Any]:
+    """The re-check plus the live pane state the guards need (backend-neutral)."""
+    live = check.get("live")
+    if live is None:
+        return {"ok": check["ok"], "reason": check["reason"], "agent_state": None,
+                "hibernated": False, "exited": False}
+    state, _cause, hibernated = map_pane_state(live)
+    return {"ok": check["ok"], "reason": check["reason"], "agent_state": state,
+            "hibernated": hibernated, "exited": bool(live.get("exited"))}
+
+
+def _message_direct(session: Dict[str, Any], text: str) -> Dict[str, Any]:
+    """Type a follow-up into a pane only when every guard passes (FR-004 to FR-007d)."""
+    pane_id = session.get("pane")
+    check = recheck(session)
+    guard = delivery.evaluate_pre_guards(_guard_input(check), text,
+                                         idle_shell=lambda: _idle_shell(pane_id))
+    if not guard["ok"]:
+        return outcome(session, "message", "skipped", guard["reason"], mode="direct",
+                       guard=guard["guard"])
+    # The bare-shell check took another Corgi call: re-check the agent state, then read
+    # the prompt as the very last check, so both windows before typing stay one call wide.
+    check = recheck(session)
+    guard = delivery.send_time_guard(_guard_input(check))
+    if not guard["ok"]:
+        return outcome(session, "message", "skipped", guard["reason"], mode="direct",
+                       guard=guard["guard"])
+    screen = _pane_screen(pane_id)
+    state = prompt.classify(session.get("provider") or "", screen) if screen is not None else None
+    guard = delivery.prompt_guard(state)
+    if not guard["ok"]:
+        return outcome(session, "message", "skipped", guard["reason"], mode="direct",
+                       guard=guard["guard"])
+    transcript = _live_transcript(check["live"])
+    offset = _file_size(transcript)
+    ok, error = _type_text(pane_id, text)
+    if not ok:
+        return outcome(session, "message", "failed", error, mode="direct")
+    submitted = _submitted(session, text, before=screen)
+    if submitted is False:
+        return outcome(session, "message", "failed", NOT_SUBMITTED, mode="direct")
+    reason = TYPED_DONE if submitted else TYPED_UNVERIFIED
+    return outcome(session, "message", "done", reason, mode="direct", delivery="typed",
+                   transcript=transcript, transcript_offset=offset)
+
+
+# ---------------------------------------------------------------------------
+# Strict mode (feature 002, research R5): the channel only, never typed.
+# Assumed contract until tals/corgi#199 settles it: `corgi message --no-type`,
+# detected from `corgi help message`; any refusal that is not a typed delivery
+# counts as "no channel" (spec FR-012).
+
+NO_TYPE = "--no-type"
+NO_TYPE_OPTION = re.compile(r"(?<![\w-])--no-type(?![\w-])")
+STRICT_NO_CHANNEL = "agent channel not available"
+TYPED_DESPITE = "Corgi typed despite --no-type"
+STRICT_UNSUPPORTED = ("strict mode is not supported by the installed Corgi (needs the option "
+                      "requested in https://github.com/tals/corgi/issues/199)")
+
+
+def supports_no_type() -> bool:
+    """Whether the installed Corgi's message command offers --no-type (as a whole option)."""
+    code, out, _err = _run(["help", "message"], READ_TIMEOUT)
+    return code == 0 and NO_TYPE_OPTION.search(out or "") is not None
+
+
+def _message_strict(session: Dict[str, Any], text: str) -> Dict[str, Any]:
+    """Deliver through the agent's channel with --no-type; Corgi's refusal is the authority.
+
+    Checks Corgi's support for --no-type itself before every send (FR-010), so the
+    guarantee does not rest on the caller having run `mode-check`.
+    """
+    if not supports_no_type():
+        return outcome(session, "message", "failed", STRICT_UNSUPPORTED, mode="strict")
+    check = recheck(session)
+    if not check["ok"]:
+        return outcome(session, "message", "skipped", check["reason"], mode="strict")
+    if session.get("kind") == "headless":
+        target = "headless:%s" % session.get("headless_id")
+    else:
+        target = "pane:%s" % session.get("pane")
+    transcript = _live_transcript(check["live"])
+    offset = _file_size(transcript)
+    code, out, err = _run(["message", target, "--stdin", "--json", NO_TYPE], ACTION_TIMEOUT,
+                          input_text=text)
+    if code == -1:  # timed out: no reply at all, so not a refusal
+        return outcome(session, "message", "failed", _error_text(code, err), mode="strict")
+    if code != 0:
+        # FR-012: any failure reply that is not a typed delivery counts as "no channel".
+        return outcome(session, "message", "skipped",
+                       _strict_no_channel(_error_text(code, err)), mode="strict")
+    try:
+        reply = json.loads(out)
+    except ValueError:
+        return outcome(session, "message", "failed", "unreadable reply from corgi message",
+                       mode="strict")
+    result = reply.get("result") if isinstance(reply, dict) else None
+    delivery_kind = (result or {}).get("delivery") if isinstance(result, dict) else None
+    if delivery_kind == "typed":  # checked first: a typed delivery is never a harmless skip
+        return outcome(session, "message", "failed", TYPED_DESPITE, mode="strict",
+                       delivery="typed")
+    if isinstance(reply, dict) and (reply.get("ok") is False or reply.get("err")):
+        return outcome(session, "message", "skipped",
+                       _strict_no_channel(str(reply.get("err") or "")), mode="strict")
+    if delivery_kind != "message":
+        # Not delivered as far as roundup can tell, so no `delivery` field (data-model.md).
+        return outcome(session, "message", "failed",
+                       "unexpected delivery %r from corgi message" % delivery_kind,
+                       mode="strict")
+    queued = bool((result or {}).get("queued"))
+    reason = "message delivered" + (" (queued while the agent works)" if queued else "")
+    return outcome(session, "message", "done", reason, mode="strict", delivery="message",
+                   queued=queued, transcript=transcript, transcript_offset=offset)
+
+
+def _strict_no_channel(error: str) -> str:
+    """STRICT_NO_CHANNEL, with Corgi's own error when it names something more specific."""
+    error = (error or "").strip()
+    if not error or error.startswith(("ChannelUnavailable", "MessageUnavailable")):
+        return STRICT_NO_CHANNEL
+    return "%s (corgi: %s)" % (STRICT_NO_CHANNEL, error)
+
+
+def _message_headless_direct(session: Dict[str, Any], text: str) -> Dict[str, Any]:
+    """Headless sessions in a direct run keep their own channel (FR-008), and say so."""
+    result = _message_channel(session, text)
+    if result["outcome"] == "done":
+        result["reason"] = HEADLESS_DIRECT + (
+            " (queued while the agent works)" if result.get("queued") else "")
+    result["mode"] = "direct"
+    return result

@@ -1,0 +1,10 @@
+› placeholder earlier question from the user
+
+• Placeholder answer, first line of the agent's last reply.
+  Placeholder answer, second line.
+
+• Working (8s • esc to interrupt)
+
+› Ask Codex to do anything
+
+  model-x high · ~/project · Placeholder Session

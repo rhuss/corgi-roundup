@@ -1,0 +1,9 @@
+› placeholder earlier question from the user
+
+• Placeholder answer, first line of the agent's last reply.
+  Placeholder answer, second line.
+
+› placeholder draft the user has not sent yet
+
+  model-x high · ~/project · Placeholder Session
+  ⏎ send   ⇧⏎ newline

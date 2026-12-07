@@ -116,9 +116,16 @@ def _action_text(e: Dict[str, Any]) -> str:
     return "proposed: nothing"
 
 
+MODE_SUFFIX = {
+    "direct": ", follow-ups: typed into panes (direct mode)",
+    "strict": ", follow-ups: agent channel only (strict mode)",
+}
+
+
 def _meta_lines(meta: Dict[str, Any], total: int) -> List[str]:
-    lines = ["Roundup: %d open session%s (snapshot %s, stale after %s)"
-             % (total, "" if total == 1 else "s", meta.get("generated_at"), meta.get("stale"))]
+    lines = ["Roundup: %d open session%s (snapshot %s, stale after %s)%s"
+             % (total, "" if total == 1 else "s", meta.get("generated_at"), meta.get("stale"),
+                MODE_SUFFIX.get(meta.get("mode"), ""))]
     caller = meta.get("caller") or {}
     if not caller.get("excluded", True):
         lines.append("Note: this review's own session could not be excluded (%s)."
@@ -159,6 +166,9 @@ def render_overview(entries: List[Dict[str, Any]], fmt: str, key: Optional[str] 
         doc.update({"compact": compact, "counts": counts, "entries": entries})
         return json.dumps(doc, indent=1, ensure_ascii=False) + "\n"
     if not entries:
+        suffix = MODE_SUFFIX.get(meta.get("mode"))
+        if suffix:  # FR-013: a direct or strict run states its mode even with no sessions
+            return "%s (%s)\n" % (EMPTY_LINE, suffix.lstrip(", "))
         return EMPTY_LINE + "\n"
     lines = _meta_lines(meta, len(entries))
     for cat in CATEGORY_ORDER:

@@ -1,0 +1,704 @@
+{
+ "generated_at": "2026-11-22T12:00:00Z",
+ "stale": "3d",
+ "stale_seconds": 259200,
+ "caller": {
+  "pane": 900,
+  "excluded": true
+ },
+ "copyback_available": true,
+ "compact": false,
+ "counts": {
+  "waiting_on_you": 10,
+  "stale_decide": 3,
+  "waiting_on_others": 3,
+  "done_close_it": 6
+ },
+ "entries": [
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000009",
+   "name": "infra cleanup",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 209,
+   "headless_id": null,
+   "workspace": "infra",
+   "hibernated": false,
+   "agent_state": "exited",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "branch never pushed",
+   "quiet_seconds": 345600,
+   "quiet": "4d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Infra cleanup branch",
+    "First cleanup step committed locally",
+    "quiet 4d; agent exited, shell remains"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": true,
+   "jumpable": true,
+   "notes": [
+    "agent exited"
+   ]
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000005",
+   "name": "WG kickoff note",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 205,
+   "headless_id": null,
+   "workspace": "notes",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "clipboard copy never pasted",
+   "quiet_seconds": 108000,
+   "quiet": "1d 6h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Slack note about the WG kickoff",
+    "Note copied to the clipboard",
+    "quiet 1d 6h; clipboard: \"Hi team, the WG kickoff is today at 17:00 CET.\""
+   ],
+   "action": {
+    "verb": "copyback",
+    "preselected": false,
+    "text": "Hi team, the WG kickoff is today at 17:00 CET.\n\n- agenda in the doc\n- bring questions",
+    "method": "slack-pbcopy",
+    "args": "--tight"
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000012",
+   "name": "login form",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 212,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "agent asked: add password reset link?",
+   "quiet_seconds": 93600,
+   "quiet": "1d 2h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Login form wiring",
+    "Asked whether to add a password reset link",
+    "quiet 1d 2h"
+   ],
+   "action": {
+    "verb": "message",
+    "preselected": false,
+    "text": "Yes, please add the password reset link to the footer."
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000021",
+   "name": "schema migration",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 221,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "agent asked: option A or B?; shared folder: uncommitted changes",
+   "quiet_seconds": 86400,
+   "quiet": "1d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Schema migration plan",
+    "Asked to choose option A or B",
+    "quiet 1d"
+   ],
+   "action": {
+    "verb": "message",
+    "preselected": false,
+    "text": "Let's go with option A."
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": [
+    "folder shared with 1 other session(s)"
+   ]
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000004",
+   "name": "parser fix",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 204,
+   "headless_id": null,
+   "workspace": "docs",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "2 unpushed commits",
+   "quiet_seconds": 72000,
+   "quiet": "20h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Parser bug fix",
+    "Committed in two commits, not pushed",
+    "quiet 20h"
+   ],
+   "action": {
+    "verb": "message",
+    "preselected": false,
+    "text": "Please push the branch and open a PR."
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "codex:019a0000-0000-7000-8000-000000000018",
+   "name": "CLI flags",
+   "provider": "codex",
+   "kind": "pane",
+   "pane": 218,
+   "headless_id": null,
+   "workspace": "infra",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "agent asked: offered README update",
+   "quiet_seconds": 43200,
+   "quiet": "12h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "CLI flag rename",
+    "Offered to update the README",
+    "quiet 12h"
+   ],
+   "action": {
+    "verb": "message",
+    "preselected": false,
+    "text": "Yes, please update the README with the new flags."
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000016",
+   "name": "memory leak",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 216,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "agent asked: implement LRU limit?",
+   "quiet_seconds": 28800,
+   "quiet": "8h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Memory leak in the image service",
+    "Proposed an LRU limit for the cache",
+    "quiet 8h"
+   ],
+   "action": {
+    "verb": "message",
+    "preselected": false,
+    "text": "Yes, please implement the LRU limit."
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000011",
+   "name": "API client",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 211,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "last turn interrupted",
+   "quiet_seconds": 21600,
+   "quiet": "6h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "API client regeneration",
+    "Last turn was interrupted",
+    "quiet 6h"
+   ],
+   "action": {
+    "verb": "message",
+    "preselected": false,
+    "text": "Your last turn was interrupted. Please finish regenerating the API client."
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000022",
+   "name": "incident summary",
+   "provider": "claude",
+   "kind": "headless",
+   "pane": null,
+   "headless_id": "12",
+   "workspace": "docs",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 2,
+   "reason": "agent asked: post to incident channel?; quiet time from last message",
+   "quiet_seconds": 10800,
+   "quiet": "3h",
+   "quiet_from_last_message": true,
+   "recap": [
+    "Incident timeline summary",
+    "Asked whether to post it",
+    "quiet 3h (from last message)"
+   ],
+   "action": {
+    "verb": "message",
+    "preselected": false,
+    "text": "Yes, please post it."
+   },
+   "addable_to_close": false,
+   "jumpable": false,
+   "notes": [
+    "headless agent (close stops it)"
+   ]
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000001",
+   "name": "staging migration",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 201,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "blocked",
+   "category": "waiting_on_you",
+   "category_label": "Waiting on you",
+   "rule": 0,
+   "reason": "approval pending",
+   "quiet_seconds": 3600,
+   "quiet": "1h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Database migration on staging",
+    "Waiting for approval to run make migrate",
+    "quiet 1h"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000010",
+   "name": "lost notes",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 210,
+   "headless_id": null,
+   "workspace": "notes",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "stale_decide",
+   "category_label": "Stale, decide",
+   "rule": 5,
+   "reason": "quiet 10d, stale",
+   "quiet_seconds": 864000,
+   "quiet": "10d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "lost notes",
+    "conversation could not be read (cannot read conversation copy: No such file or directory)",
+    "quiet 10d"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": true,
+   "jumpable": true,
+   "notes": [
+    "conversation could not be read: cannot read conversation copy: No such file or directory"
+   ]
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000014",
+   "name": "caching options",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 214,
+   "headless_id": null,
+   "workspace": "notes",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "stale_decide",
+   "category_label": "Stale, decide",
+   "rule": 5,
+   "reason": "quiet 5d, stale",
+   "quiet_seconds": 432000,
+   "quiet": "5d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Caching options for search results",
+    "User deferred the decision",
+    "quiet 5d"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": true,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000015",
+   "name": "flaky CI test",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 215,
+   "headless_id": null,
+   "workspace": "notes",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "stale_decide",
+   "category_label": "Stale, decide",
+   "rule": 5,
+   "reason": "quiet 2h",
+   "quiet_seconds": 7200,
+   "quiet": "2h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Flaky CI test investigation",
+    "First look at the CI log",
+    "quiet 2h"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": true,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000007",
+   "name": "docs fix PR",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 207,
+   "headless_id": null,
+   "workspace": "docs",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "waiting_on_others",
+   "category_label": "Waiting on others",
+   "rule": 3,
+   "reason": "PR open: https://github.com/me/app/pull/7",
+   "quiet_seconds": 10800,
+   "quiet": "3h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Docs fix",
+    "PR #7 open for review",
+    "quiet 3h"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000002",
+   "name": "session store refactor",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 202,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "working",
+   "category": "waiting_on_others",
+   "category_label": "Waiting on others",
+   "rule": 1,
+   "reason": "agent working",
+   "quiet_seconds": 720,
+   "quiet": "12m",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Refactor of the session store",
+    "Agent is editing the store module",
+    "quiet 12m"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "codex:019a0000-0000-7000-8000-000000000003",
+   "name": "docs summary",
+   "provider": "codex",
+   "kind": "pane",
+   "pane": 203,
+   "headless_id": null,
+   "workspace": "docs",
+   "hibernated": false,
+   "agent_state": "starting",
+   "category": "waiting_on_others",
+   "category_label": "Waiting on others",
+   "rule": 1,
+   "reason": "agent starting up",
+   "quiet_seconds": 180,
+   "quiet": "3m",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Summary of the docs folder",
+    "Agent is starting up",
+    "quiet 3m"
+   ],
+   "action": {
+    "verb": null,
+    "preselected": false
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000008",
+   "name": "cache experiment",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 208,
+   "headless_id": null,
+   "workspace": "infra",
+   "hibernated": true,
+   "agent_state": "idle",
+   "category": "done_close_it",
+   "category_label": "Done, close it",
+   "rule": 4,
+   "reason": "PR closed: https://github.com/me/app/pull/8",
+   "quiet_seconds": 518400,
+   "quiet": "6d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Alternative cache approach",
+    "PR #8 closed without merge",
+    "quiet 6d; hibernated"
+   ],
+   "action": {
+    "verb": "close",
+    "preselected": true
+   },
+   "addable_to_close": false,
+   "jumpable": false,
+   "notes": [
+    "hibernated pane"
+   ]
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000019",
+   "name": "quarterly report",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 219,
+   "headless_id": null,
+   "workspace": "notes",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "done_close_it",
+   "category_label": "Done, close it",
+   "rule": 4,
+   "reason": "task finished: report.md written",
+   "quiet_seconds": 345600,
+   "quiet": "4d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Quarterly report",
+    "report.md written with all sections",
+    "quiet 4d"
+   ],
+   "action": {
+    "verb": "close",
+    "preselected": true
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000020",
+   "name": "config typo",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 220,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "done_close_it",
+   "category_label": "Done, close it",
+   "rule": 4,
+   "reason": "task finished: typo fixed and verified; shared folder: uncommitted changes",
+   "quiet_seconds": 259200,
+   "quiet": "3d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Typo in the config loader",
+    "Fixed and verified",
+    "quiet 3d"
+   ],
+   "action": {
+    "verb": "close",
+    "preselected": true
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": [
+    "folder shared with 1 other session(s)"
+   ]
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000013",
+   "name": "dashboards",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 213,
+   "headless_id": null,
+   "workspace": "docs",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "done_close_it",
+   "category_label": "Done, close it",
+   "rule": 4,
+   "reason": "task finished: dashboards migrated, tests pass",
+   "quiet_seconds": 180000,
+   "quiet": "2d 2h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Dashboards on the new endpoint",
+    "All three dashboards migrated, tests pass",
+    "quiet 2d 2h"
+   ],
+   "action": {
+    "verb": "close",
+    "preselected": true
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000006",
+   "name": "login flow",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 206,
+   "headless_id": null,
+   "workspace": "app",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "done_close_it",
+   "category_label": "Done, close it",
+   "rule": 4,
+   "reason": "PR merged: https://github.com/me/app/pull/6",
+   "quiet_seconds": 172800,
+   "quiet": "2d",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Login flow for the app",
+    "PR #6 merged, branch deleted",
+    "quiet 2d"
+   ],
+   "action": {
+    "verb": "close",
+    "preselected": true
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": [
+    "other PRs: https://github.com/me/app/pull/5 (merged)",
+    "push state unknown (upstream gone)"
+   ]
+  },
+  {
+   "key": "claude:00000000-0000-4000-8000-000000000017",
+   "name": "release v1.2.0",
+   "provider": "claude",
+   "kind": "pane",
+   "pane": 217,
+   "headless_id": null,
+   "workspace": "docs",
+   "hibernated": false,
+   "agent_state": "idle",
+   "category": "done_close_it",
+   "category_label": "Done, close it",
+   "rule": 4,
+   "reason": "task finished: v1.2.0 released",
+   "quiet_seconds": 108000,
+   "quiet": "1d 6h",
+   "quiet_from_last_message": false,
+   "recap": [
+    "Release v1.2.0",
+    "Tagged, published, changelog updated",
+    "quiet 1d 6h"
+   ],
+   "action": {
+    "verb": "close",
+    "preselected": true
+   },
+   "addable_to_close": false,
+   "jumpable": true,
+   "notes": []
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+{"tool": "corgi", "argv": ["list", "--json"], "stdin": ""}
+{"tool": "corgi", "argv": ["message", "pane:101", "--stdin", "--json"], "stdin": "(Relayed from your user by their roundup session. Please answer here in this conversation; there is nothing to send back.)\n\nPlease push the branch\nand open a PR.\n"}

@@ -1,0 +1,9 @@
+› placeholder earlier question from the user
+
+• Placeholder answer, first line of the agent's last reply.
+  Placeholder answer, second line.
+
+› Ask Codex to do anything
+
+› 1. Placeholder option one
+  2. Placeholder option two

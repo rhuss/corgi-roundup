@@ -10,20 +10,43 @@ from argv:
   grep --workspace ...          -> grep-bulk.jsonl
   grep --session P:ID ...       -> grep-session-<P>-<ID>.jsonl
   history ...                   -> history.json
+  message ... --no-type         -> message-notype-reply.json
   message ...                   -> message-reply.json
   pane close ID                 -> close-reply.json
+  pane send ID --stdin --enter  -> pane-send-reply.json
+                                   (default {"ok":true,"result":{"pane":ID}})
+  pane idle --json              -> pane-idle.json (default: no idle shells)
+  pane read ID --lines N --json -> pane-read-reply.json, else the screen of ID
+  rpc JSON                      -> rpc-reply.json, else the screen of ID for a
+                                   session.command/protocol 5 pane.read with
+                                   view "screen"; anything else answers
+                                   {"ok":false,"err":"UnknownOperation"}, exit 0
+  help message                  -> help-message.txt (default: Corgi's current
+                                   help, without --no-type)
   headless stop P S             -> headless-stop-reply.json
   focus ID --viewer V           -> focus-reply.json
 
+The screen of pane ID is screens/<ID>.txt. Once $ROUNDUP_STUB_LOG holds a
+`pane send` to that pane, screens/<ID>.after.txt is used instead when it
+exists, and screens/<ID>.after.unreadable makes those later reads fail. A
+missing screen fails the read (rpc: {"ok":false,"err":"NoPane"}, exit 0;
+pane read: exit 1). The stub keeps no other state.
+
 For a reply file F, optional F.exit holds the exit code and F.stderr the
 stderr text. A missing reply file exits 1 (grep prints Corgi's "0 sessions"
-line). ROUNDUP_STUB_CORGI_FAIL=unreachable makes every call fail like an
+line) unless the command has a default reply above and F.exit is absent.
+ROUNDUP_STUB_CORGI_FAIL=unreachable makes every call fail like an
 unreachable runtime. @FIXTURES@ and @ROOT@ in replies are replaced with
 $ROUNDUP_STUB_FIXTURES and $ROUNDUP_STUB_ROOT.
 """
 import json
 import os
 import sys
+
+HELP_MESSAGE = """Usage:
+  corgi message ID|current|pane:ID|headless:ID TEXT|--stdin
+    prompt through the agent's own channel, or type it and press Enter
+"""
 
 
 def log(argv, stdin):
@@ -48,13 +71,82 @@ def key_for(argv):
     if cmd == "history":
         return "history.json"
     if cmd == "message":
-        return "message-reply.json"
-    if cmd == "pane" and len(argv) > 1 and argv[1] == "close":
-        return "close-reply.json"
+        return "message-notype-reply.json" if "--no-type" in argv else "message-reply.json"
+    if cmd == "pane" and len(argv) > 1:
+        return {"close": "close-reply.json", "send": "pane-send-reply.json",
+                "idle": "pane-idle.json", "read": "pane-read-reply.json"}.get(argv[1])
+    if cmd == "rpc":
+        return "rpc-reply.json"
+    if cmd == "help" and argv[1:] == ["message"]:
+        return "help-message.txt"
     if cmd == "headless" and len(argv) > 1 and argv[1] == "stop":
         return "headless-stop-reply.json"
     if cmd == "focus":
         return "focus-reply.json"
+    return None
+
+
+def _sent_to(pane):
+    """Whether the invocation log already holds a `pane send` to this pane."""
+    path = os.environ.get("ROUNDUP_STUB_LOG")
+    if not path or not os.path.exists(path):
+        return False
+    with open(path, encoding="utf-8") as fh:
+        for line in fh:
+            try:
+                argv = json.loads(line).get("argv") or []
+            except ValueError:
+                continue
+            if argv[:3] == ["pane", "send", str(pane)]:
+                return True
+    return False
+
+
+def screen_text(base, pane):
+    """The current screen of a pane, or None when it cannot be read."""
+    screens = os.path.join(base, "screens")
+    name = os.path.join(screens, "%s.txt" % pane)
+    if _sent_to(pane):
+        if os.path.exists(os.path.join(screens, "%s.after.unreadable" % pane)):
+            return None
+        after = os.path.join(screens, "%s.after.txt" % pane)
+        if os.path.exists(after):
+            name = after
+    if not os.path.exists(name):
+        return None
+    with open(name, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def default_reply(argv, base):
+    """(stdout, exit code) for commands that answer without a reply file, else None."""
+    if argv[0] == "pane" and argv[1] == "send" and len(argv) > 2:
+        return json.dumps({"ok": True, "result": {"pane": int(argv[2])}}) + "\n", 0
+    if argv[0] == "pane" and argv[1] == "idle":
+        return json.dumps({"ok": True, "panes": []}) + "\n", 0
+    if argv[0] == "help":
+        return HELP_MESSAGE, 0
+    if argv[0] == "pane" and argv[1] == "read" and len(argv) > 2:
+        text = screen_text(base, argv[2])
+        if text is None:
+            sys.stderr.write(json.dumps({"ok": False, "err": "NoPane"}) + "\n")
+            return "", 1
+        return json.dumps({"ok": True, "result": {"pane": int(argv[2]), "text": text}}) + "\n", 0
+    if argv[0] == "rpc":
+        try:
+            req = json.loads(argv[1]) if len(argv) > 1 else {}
+            read = req["command"]["pane.read"]
+            ok = (req.get("op") == "session.command" and req.get("protocol") == 5
+                  and read.get("view") == "screen")
+            pane = read["target"]
+        except (ValueError, KeyError, TypeError, AttributeError):
+            ok = False
+        if not ok:
+            return json.dumps({"ok": False, "err": "UnknownOperation"}) + "\n", 0
+        text = screen_text(base, pane)
+        if text is None:
+            return json.dumps({"ok": False, "err": "NoPane"}) + "\n", 0
+        return json.dumps({"ok": True, "result": {"pane": pane, "text": text}}) + "\n", 0
     return None
 
 
@@ -81,6 +173,11 @@ def main():
         sys.stderr.write("stub corgi: unsupported command %r\n" % (argv,))
         return 2
     path = os.path.join(base, key)
+    if not os.path.exists(path) and not os.path.exists(path + ".exit"):
+        default = default_reply(argv, base)
+        if default is not None:
+            sys.stdout.write(default[0])
+            return default[1]
     code = 0
     if os.path.exists(path + ".exit"):
         with open(path + ".exit", encoding="utf-8") as fh:

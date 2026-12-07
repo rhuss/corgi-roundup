@@ -1,0 +1,1 @@
+{"key": "claude:00000000-0000-4000-8000-000000000101", "provider": "claude", "session_id": "00000000-0000-4000-8000-000000000101", "name": "idle claude", "workspace": "app", "pane": 101, "headless_id": null, "transcript": "@TMP@/transcript-101.jsonl", "offset": 120, "text": "Please push the branch\nand open a PR.\n", "sent_at": "2026-11-22T12:00:00Z"}

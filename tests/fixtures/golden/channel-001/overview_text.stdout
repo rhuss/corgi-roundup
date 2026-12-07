@@ -1,0 +1,127 @@
+Roundup: 22 open sessions (snapshot 2026-11-22T12:00:00Z, stale after 3d)
+
+Waiting on you (10)
+  - infra cleanup [infra, pane 209]: branch never pushed
+      Infra cleanup branch
+      First cleanup step committed locally
+      quiet 4d; agent exited, shell remains
+      proposed: nothing (can be added to the close batch)
+      note: agent exited
+  - WG kickoff note [notes, pane 205]: clipboard copy never pasted
+      Slack note about the WG kickoff
+      Note copied to the clipboard
+      quiet 1d 6h; clipboard: "Hi team, the WG kickoff is today at 17:00 CET."
+      proposed: copy back to the clipboard via slack-pbcopy --tight
+  - login form [app, pane 212]: agent asked: add password reset link?
+      Login form wiring
+      Asked whether to add a password reset link
+      quiet 1d 2h
+      proposed: follow-up "Yes, please add the password reset link to the footer."
+  - schema migration [app, pane 221]: agent asked: option A or B?; shared folder: uncommitted changes
+      Schema migration plan
+      Asked to choose option A or B
+      quiet 1d
+      proposed: follow-up "Let's go with option A."
+      note: folder shared with 1 other session(s)
+  - parser fix [docs, pane 204]: 2 unpushed commits
+      Parser bug fix
+      Committed in two commits, not pushed
+      quiet 20h
+      proposed: follow-up "Please push the branch and open a PR."
+  - CLI flags [infra, pane 218]: agent asked: offered README update
+      CLI flag rename
+      Offered to update the README
+      quiet 12h
+      proposed: follow-up "Yes, please update the README with the new flags."
+  - memory leak [app, pane 216]: agent asked: implement LRU limit?
+      Memory leak in the image service
+      Proposed an LRU limit for the cache
+      quiet 8h
+      proposed: follow-up "Yes, please implement the LRU limit."
+  - API client [app, pane 211]: last turn interrupted
+      API client regeneration
+      Last turn was interrupted
+      quiet 6h
+      proposed: follow-up "Your last turn was interrupted. Please finish regenerating the API client."
+  - incident summary [docs, headless 12]: agent asked: post to incident channel?; quiet time from last message
+      Incident timeline summary
+      Asked whether to post it
+      quiet 3h (from last message)
+      proposed: follow-up "Yes, please post it."
+      note: headless agent (close stops it)
+  - staging migration [app, pane 201]: approval pending
+      Database migration on staging
+      Waiting for approval to run make migrate
+      quiet 1h
+      proposed: nothing
+
+Stale, decide (3)
+  - lost notes [notes, pane 210]: quiet 10d, stale
+      lost notes
+      conversation could not be read (cannot read conversation copy: No such file or directory)
+      quiet 10d
+      proposed: nothing (can be added to the close batch)
+      note: conversation could not be read: cannot read conversation copy: No such file or directory
+  - caching options [notes, pane 214]: quiet 5d, stale
+      Caching options for search results
+      User deferred the decision
+      quiet 5d
+      proposed: nothing (can be added to the close batch)
+  - flaky CI test [notes, pane 215]: quiet 2h
+      Flaky CI test investigation
+      First look at the CI log
+      quiet 2h
+      proposed: nothing (can be added to the close batch)
+
+Waiting on others (3)
+  - docs fix PR [docs, pane 207]: PR open: https://github.com/me/app/pull/7
+      Docs fix
+      PR #7 open for review
+      quiet 3h
+      proposed: nothing
+  - session store refactor [app, pane 202]: agent working
+      Refactor of the session store
+      Agent is editing the store module
+      quiet 12m
+      proposed: nothing
+  - docs summary [docs, pane 203]: agent starting up
+      Summary of the docs folder
+      Agent is starting up
+      quiet 3m
+      proposed: nothing
+
+Done, close it (6)
+  - cache experiment [infra, pane 208]: PR closed: https://github.com/me/app/pull/8
+      Alternative cache approach
+      PR #8 closed without merge
+      quiet 6d; hibernated
+      proposed: close pane (preselected)
+      note: hibernated pane
+  - quarterly report [notes, pane 219]: task finished: report.md written
+      Quarterly report
+      report.md written with all sections
+      quiet 4d
+      proposed: close pane (preselected)
+  - config typo [app, pane 220]: task finished: typo fixed and verified; shared folder: uncommitted changes
+      Typo in the config loader
+      Fixed and verified
+      quiet 3d
+      proposed: close pane (preselected)
+      note: folder shared with 1 other session(s)
+  - dashboards [docs, pane 213]: task finished: dashboards migrated, tests pass
+      Dashboards on the new endpoint
+      All three dashboards migrated, tests pass
+      quiet 2d 2h
+      proposed: close pane (preselected)
+  - login flow [app, pane 206]: PR merged: https://github.com/me/app/pull/6
+      Login flow for the app
+      PR #6 merged, branch deleted
+      quiet 2d
+      proposed: close pane (preselected)
+      note: other PRs: https://github.com/me/app/pull/5 (merged)
+      note: push state unknown (upstream gone)
+  - release v1.2.0 [docs, pane 217]: task finished: v1.2.0 released
+      Release v1.2.0
+      Tagged, published, changelog updated
+      quiet 1d 6h
+      proposed: close pane (preselected)

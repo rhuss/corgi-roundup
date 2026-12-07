@@ -37,3 +37,39 @@ Ideas captured from code reviews for future brainstorming.
 - **Summary**: The test override `ROUNDUP_CORGI` takes precedence over `CORGI_APP_EXE` in production code.
 
 > There is no injection risk, because only argv lists are used. Still, a test-only switch that picks the binary for destructive verbs could be gated behind an explicit test flag.
+
+### corgi-conditional-send
+
+- **Source**: deep-review
+- **Date**: 2026-11-23
+- **Reference**: 002-direct-follow-ups
+- **Summary**: Direct mode still has a check-to-type race of about one Corgi call, because Corgi's `pane send` cannot send only if the agent state and prompt still match.
+
+> Only an atomic conditional send in Corgi closes the race. It could be requested next to tals/corgi#199.
+
+### unsafe-chars-vs-emoji
+
+- **Source**: deep-review
+- **Date**: 2026-11-23
+- **Reference**: 002-direct-follow-ups
+- **Summary**: The direct-mode control-character guard also refuses emoji ZWJ sequences, soft hyphens, private-use glyphs and tabs.
+
+> This fails safe. Allowing ZWJ between emoji, and turning tabs into spaces during shaping (where the user sees the result), would cut down false refusals.
+
+### provider-specific-command-prefixes
+
+- **Source**: deep-review
+- **Date**: 2026-11-23
+- **Reference**: 002-direct-follow-ups
+- **Summary**: Direct mode refuses only `/`, `!` and `#`. The agents also treat other leading characters specially, such as `@` file mentions and Codex `$` skill mentions.
+
+> A per-provider prefix set, re-checked when an agent changes its input syntax, would keep FR-007c's intent current.
+
+### direct-mode-corgi-call-budget
+
+- **Source**: deep-review
+- **Date**: 2026-11-23
+- **Reference**: 002-direct-follow-ups
+- **Summary**: One direct follow-up costs about 6 Corgi calls, and more when the `rpc` screen op is missing. A failed `rpc` is not remembered between reads.
+
+> Caching a failed rpc op and using shorter timeouts for read-only guard calls would cut the latency and narrow the race window.

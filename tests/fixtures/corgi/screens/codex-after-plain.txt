@@ -1,0 +1,10 @@
+› placeholder earlier question from the user
+
+• Placeholder answer, first line of the agent's last reply.
+  Placeholder answer, second line.
+
+› Please run the placeholder checks again and report the resul
+  ts.
+
+  model-x high · ~/project · Placeholder Session
+  ⏎ send   ⇧⏎ newline

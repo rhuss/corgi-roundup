@@ -1,0 +1,11 @@
+› placeholder earlier question from the user
+
+• Placeholder answer, first line of the agent's last reply.
+  Placeholder answer, second line.
+
+                              ↓ Back to bottom · esc
+
+› Ask Codex to do anything
+
+  model-x high · ~/project · Placeholder Session
+  enter/esc latest · ? shortcuts

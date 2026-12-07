@@ -1,0 +1,14 @@
+⏺ Placeholder answer, first line of the agent's last reply.
+  Placeholder answer, second line.
+
+❯ placeholder earlier question from the user
+
+⏺ Placeholder answer to the earlier question.
+
+✻ Worked for 12s · done 9:00 AM
+
+────────────────────────────────────────────────────────── Placeholder Session ─
+❯ yes, go ahead
+────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ← 1 agent
+

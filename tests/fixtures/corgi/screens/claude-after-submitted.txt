@@ -1,0 +1,16 @@
+⏺ Placeholder answer, first line of the agent's last reply.
+  Placeholder answer, second line.
+
+❯ placeholder earlier question from the user
+
+⏺ Placeholder answer to the earlier question.
+
+❯ Please run the placeholder checks again and report the results.
+
+✻ Pondering… (2s · esc to interrupt)
+
+────────────────────────────────────────────────────────── Placeholder Session ─
+❯
+────────────────────────────────────────────────────────────────────────────────
+  ⏸ manual mode on · ← 1 agent
+
