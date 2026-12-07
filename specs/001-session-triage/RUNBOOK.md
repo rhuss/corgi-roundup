@@ -1,22 +1,33 @@
 ---
 runbook_version: 1
 feature: 001-session-triage
-status: drafted
+status: passed
 mode: light
 steps_total: 11
-step_results: pending,pending,pending,pending,pending,pending,pending,pending,pending,pending,pending
+step_results: passed,passed,passed,passed,passed,passed,passed,passed,passed,passed,passed
 drafted_at: 34d7a1a
 drafted_fingerprint: 30de6cf4b7dfcc015cde0b76059dfb0c3ca970f616c0caf11ab550e49df696f1
-tested_at:
-tested_fingerprint:
-updated: 2026-11-22
+tested_at: 23223c9
+tested_fingerprint: a161593207460787077a01e78793baf293f85e0862aa1b1f46004a5acc82031a
+updated: 2026-11-23
 ---
 
 # Try it: Session Triage (roundup)
 
 <!-- runbook-status -->
-> **Status:** drafted · 0 of 11 steps · Mode: light · Drafted at 34d7a1a · 2026-11-22
+> **Status:** passed · 11 of 11 steps (11 passed) · Mode: light · Tested at 23223c9 · 2026-11-23
 <!-- /runbook-status -->
+
+
+
+
+
+
+
+
+
+
+
 
 ## What you're testing
 
@@ -44,7 +55,7 @@ No fixtures are started for you. The live steps use your running Corgi runtime a
 make test
 ```
 
-**What you should see:** The last lines read `Ran 191 tests in ...` followed by `OK`.
+**What you should see:** The last lines read `Ran 192 tests in ...` followed by `OK`.
 
 **If you see something else:** `FAILED (failures=N)` points at a regression; the failing test name tells you which signal or rule. `python3: command not found` means Python is missing.
 
@@ -204,7 +215,7 @@ make validate && make install
 "$CORGI_APP_EXE" history --limit 5
 ```
 
-**What you should see:** Throwaway A's conversation near the top, titled with its prompt. `corgi resume claude <session>` with the id shown there opens it again.
+**What you should see:** Throwaway A's conversation in the list, titled with its prompt (history is ordered by latest activity, so busier sessions may come first; widen with `--limit 50` if it is not among the first five). `corgi resume claude <session>` with the id shown there opens it again.
 
 **If you see something else:** If A is missing, check `"$CORGI_APP_EXE" history --limit 50`; history listing gaps were observed in research for some live sessions.
 
@@ -217,10 +228,10 @@ make validate && make install
 **Run:**
 
 ```
-rm -rf "${TMPDIR:-/tmp}/roundup-try" && ls "${TMPDIR:-/tmp}" | grep -c '^roundup-' || true
+rm -rf "${TMPDIR:-/tmp}/roundup-try" && ls "${TMPDIR:-/tmp}" | grep -cE '^roundup-[A-Za-z0-9]{6}$' || true
 ```
 
-**What you should see:** `0`: no `roundup-` run folders left behind (the skill deletes its own run folder at the end of each review).
+**What you should see:** `0`: no skill run folders (`roundup-` plus six random characters) left behind once every review has ended (the skill deletes its own run folder at the end of each review; a review that is still running legitimately keeps its folder). Test temp folders (`roundup-test-*`) are not counted.
 
 **If you see something else:** A leftover `roundup-XXXXXX` folder means a skill run did not clean up after itself.
 
@@ -241,3 +252,11 @@ rm -rf "${TMPDIR:-/tmp}/roundup-try" && ls "${TMPDIR:-/tmp}" | grep -c '^roundup
 - **US5** (installation): Step 8 for Claude Code; Codex is not covered here.
 
 ## Results
+
+11 steps: 11 passed, 0 failed, 0 skipped (2026-11-23).
+
+- The offline suite (192 tests at the time) passed; a live read-only gather took 7.95 s for 41 sessions, with the caller excluded and every session listed exactly once.
+- The mechanical overview put blocked agents under *waiting on you*, working agents under *waiting on others*, and sorted each category longest-quiet first; an unreachable runtime stopped with Corgi's own error (exit 3).
+- The plugin installed and validated (one advisory warning: no plugin icon).
+- A full review on two throwaway sessions closed the finished one with one confirmation and delivered the follow-up to the waiting one; the closed conversation stayed resumable from `corgi history`.
+- Findings during the run: Claude Code held the follow-up as a peer message from an "unidentified session" until `crossSessionInbound` was set to `accept`; delivered peer messages carry Claude Code's cross-session preamble. Both led to brainstorm 02 (delivery modes). Step 10 and Step 11 expectations were corrected (history order, test temp folders).
